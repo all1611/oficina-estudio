@@ -75,7 +75,7 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 @media(prefers-reduced-motion:reduce){.book.cur,.steam i{animation:none}#sheet{transition:none}}
 </style></head><body>
 <div id="app">
-<header><h1>🏢 Oficina 🌙</h1><span class="ver">v3D.3 · Moodle 🎓</span><div id="global"><div class="bar"><i id="globalBar" style="width:28%"></i></div><div id="globalTxt">19/69 · 28%</div></div>
+<header><h1>🏢 Oficina 🌙</h1><span class="ver">v3D.4 · Moodle 🎓</span><div id="global"><div class="bar"><i id="globalBar" style="width:28%"></i></div><div id="globalTxt">19/69 · 28%</div></div>
 <button id="lockBtn" title="Bloquear">🔒</button></header>
 <div id="sceneWrap">
 <div id="liveTag">⏳ cargando progreso…</div>
@@ -1107,6 +1107,7 @@ function openMoodle(){focusRoom("moodle",10.5);
  const mine=pedidos.filter(p=>(p.target||targetOf(p.text))==="moodle").slice(-5);
  openSheet("<h2>🎓 Moodle UHU</h2><p class='sub'>Pídeme cosas de Moodle y Luna entra de verdad en aulasvirtuales.uhu.es a comprobarlo o entregarlo. "
   +"La respuesta queda aquí y en Pedidos; verás al agente de Moodle trabajando hasta terminar.</p>"
+  +"<p class='note'>🔁 Revisión automática cada 2 días: solo te aviso si aparece una tarea nueva, con la asignatura y la fecha y hora en que termina.</p>"
   +'<div class="row"><button class="primary" id="moodleFalta">📋 ¿Qué me falta por entregar?</button></div>'
   +'<textarea id="moodleTxt" placeholder="Ej.: entrega este archivo en la práctica 2 de MP / dime qué tareas tengo pendientes"></textarea>'
   +'<button class="primary" id="moodleSend" style="width:100%;margin-top:8px">📨 Pedir a Moodle</button>'
