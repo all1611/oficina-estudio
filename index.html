@@ -68,7 +68,7 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 <header><h1>🏢 Oficina 🌙</h1><div id="global"><div class="bar"><i id="globalBar" style="width:26%"></i></div><div id="globalTxt">18/69 bloques</div></div>
 <button id="lockBtn" title="Bloquear">🔒</button></header>
 <div id="mapWrap"><div id="liveTag">⏳ cargando progreso…</div>
-<svg id="map" viewBox="0 0 1000 780" preserveAspectRatio="xMidYMid meet"><g id="world"></g></svg>
+<svg id="map" viewBox="0 0 1000 1090" preserveAspectRatio="xMidYMid meet"><g id="world"></g></svg>
 <div class="zoomBtns"><button id="zIn">+</button><button id="zOut">−</button><button id="zReset">⌂</button></div>
 <div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
 </div>
@@ -91,11 +91,11 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 const SB="https://ohsgmiogtyjiddkfoanf.supabase.co", KEY="sb_publishable_XWt3DXsOfVuwh7kZgDicJw_Un3YuGD1";
 const HDR={apikey:KEY,Authorization:"Bearer "+KEY};
 const SUBS=[
-{id:"mate",name:"Mate",icon:"∑",color:"#4F8CFF",total:13,exam:"2027-01-11",examLbl:"11/01",fallback:[1,2,3,4],x:20,y:55,w:300,h:235,phrase:"¡A por el B5! ∑"},
-{id:"mp",name:"MP",icon:"{}",color:"#A06BFF",total:15,exam:"2027-01-12",examLbl:"12/01",fallback:[1,2,3,4,6,7],x:680,y:55,w:300,h:235,phrase:"Compilando… {}"},
-{id:"fisica",name:"Física",icon:"F=ma",color:"#FF8A3D",total:15,exam:"2027-01-13",examLbl:"13/01",fallback:[1,2,3],x:20,y:320,w:300,h:235,phrase:"¡Fuerza! 💪"},
-{id:"electronica",name:"Electrónica",icon:"⚡",color:"#35D07F",total:14,exam:"2027-01-21",examLbl:"21/01",fallback:[1,2,3],x:680,y:320,w:300,h:235,phrase:"Conectando ⚡"},
-{id:"redes",name:"Redes",icon:"IP",color:"#22C7D6",total:12,exam:"2027-01-18",examLbl:"18/01",fallback:[1,2],x:350,y:575,w:300,h:190,phrase:"Paquete enviado 📡"}];
+{id:"mate",name:"Mate",icon:"∑",color:"#4F8CFF",total:13,exam:"2027-01-11",examLbl:"11/01",fallback:[1,2,3,4],cx:258,cy:238,phrase:"¡A por el B5! ∑"},
+{id:"mp",name:"MP",icon:"{}",color:"#A06BFF",total:15,exam:"2027-01-12",examLbl:"12/01",fallback:[1,2,3,4,6,7],cx:742,cy:238,phrase:"Compilando… {}"},
+{id:"fisica",name:"Física",icon:"F=ma",color:"#FF8A3D",total:15,exam:"2027-01-13",examLbl:"13/01",fallback:[1,2,3],cx:258,cy:628,phrase:"¡Fuerza! 💪"},
+{id:"electronica",name:"Electrónica",icon:"⚡",color:"#35D07F",total:14,exam:"2027-01-21",examLbl:"21/01",fallback:[1,2,3],cx:742,cy:628,phrase:"Conectando ⚡"},
+{id:"redes",name:"Redes",icon:"IP",color:"#22C7D6",total:12,exam:"2027-01-18",examLbl:"18/01",fallback:[1,2],cx:500,cy:908,rx:178,phrase:"Paquete enviado 📡"}];
 let done={}; SUBS.forEach(s=>done[s.id]=new Set(s.fallback));
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");setTimeout(()=>t.classList.remove("show"),2600)}
@@ -114,9 +114,10 @@ function charSVG(x,y,color,o){
  if(o.code)extra+='<g transform="translate(0,16)"><rect x="-17" y="-10" width="34" height="20" rx="6" fill="#0D1320"/><text y="5" text-anchor="middle" font-size="13" font-weight="800" fill="#35D07F">&lt;/&gt;</text></g>';
  if(o.coffee)extra+='<g transform="translate(25,6)"><path d="M-9,-8 H9 L7,10 H-7 Z" fill="#fff"/><path d="M9,-4 q9,2 0,9" fill="none" stroke="#fff" stroke-width="3"/><path d="M-4,-14 q3,-5 0,-9 M4,-14 q3,-5 0,-9" stroke="#BFD4F2" stroke-width="2.4" fill="none" stroke-linecap="round" class="lampGlow"/></g>';
  if(o.checklist)extra+='<g transform="translate(-27,2)"><rect x="-10" y="-15" width="20" height="28" rx="3" fill="#fff"/><path d="M-6,-7 l3,3 l5,-6 M-6,2 l3,3 l5,-6" stroke="#35D07F" stroke-width="2.4" fill="none"/><path d="M4,-7 H7 M4,2 H7" stroke="#9FB2CC" stroke-width="2"/></g>';
- return '<g class="clickable charG '+(o.cls||"bob")+'" data-act="'+(o.act||"")+'" transform="translate('+x+','+y+')">'
- +'<circle r="46" fill="transparent"/>'
- +'<ellipse cx="0" cy="46" rx="24" ry="6" fill="rgba(0,0,0,.35)"/>'
+ return '<g class="clickable charG" data-act="'+(o.act||"")+'" transform="translate('+x+','+y+') scale('+(o.scale||1)+')">'
+ +'<circle r="48" fill="transparent"/>'
+ +'<ellipse cx="2" cy="48" rx="32" ry="9" fill="rgba(0,0,0,.5)"/><ellipse cx="0" cy="47" rx="20" ry="5.5" fill="rgba(0,0,0,.45)"/>'
+ +'<g class="'+(o.cls||"bob")+'">'
  +'<path d="M-15,44 L-11,8 Q0,0 11,8 L15,44 Z" fill="'+color+'"/>'
  +'<path d="M-12,14 Q-26,24 -22,38" stroke="'+color+'" stroke-width="9" fill="none" stroke-linecap="round"/>'
  +'<path d="M12,14 Q26,24 22,38" stroke="'+color+'" stroke-width="9" fill="none" stroke-linecap="round"/>'
@@ -125,71 +126,137 @@ function charSVG(x,y,color,o){
  +extra
  +'<ellipse class="eye" cx="-8" cy="-24" rx="2.6" ry="3.6" fill="#1B2436"/><ellipse class="eye" cx="8" cy="-24" rx="2.6" ry="3.6" fill="#1B2436"/>'
  +'<path d="M-5,-13 Q0,-9 5,-13" stroke="#1B2436" stroke-width="2.2" fill="none" stroke-linecap="round"/>'
- +'<circle cx="-14" cy="-16" r="3.6" fill="#FFB3C8" opacity=".7"/><circle cx="14" cy="-16" r="3.6" fill="#FFB3C8" opacity=".7"/></g>';
+ +'<circle cx="-14" cy="-16" r="3.6" fill="#FFB3C8" opacity=".7"/><circle cx="14" cy="-16" r="3.6" fill="#FFB3C8" opacity=".7"/></g></g>';
 }
 function bubble(x,y,txt,id,flip){const w=Math.max(90,txt.length*8.8+22);
  const tail=flip?'M'+(x-7)+','+(y-24)+' L'+x+','+(y-37)+' L'+(x+7)+','+(y-24)+' Z'
                 :'M'+(x-7)+','+(y+7)+' L'+x+','+(y+20)+' L'+(x+7)+','+(y+7)+' Z';
  return '<g '+(id?'id="'+id+'"':"")+' pointer-events="none"><rect x="'+(x-w/2)+'" y="'+(y-24)+'" width="'+w+'" height="32" rx="15" fill="#FFF3D6"/><path d="'+tail+'" fill="#FFF3D6"/><text class="bubbleTxt" x="'+x+'" y="'+(y-2)+'" text-anchor="middle">'+esc(txt)+'</text></g>'}
 
+/* ---------- escena isométrica 3D ---------- */
+/* Proyección 2:1: eje X baja a la derecha (+2,+1), eje Y baja a la izquierda (-2,+1), Z sube.
+   Cada despacho = plataforma en rombo elevada, 2 paredes traseras con distinta luz,
+   muebles como cajas iso (cara sup/izq/der) y muñeco con sombra en el suelo. */
+function shade(hex,f){const n=parseInt(hex.slice(1),16);let r=(n>>16)&255,g=(n>>8)&255,b=n&255;
+ r=Math.min(255,Math.round(r*f));g=Math.min(255,Math.round(g*f));b=Math.min(255,Math.round(b*f));
+ return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}
+const P=(x,y)=>Math.round(x)+","+Math.round(y);
+/* caja isométrica: centro de la base (cx,cy), semiejes a (eje X) y b (eje Y) en px de pantalla, altura h */
+function isoBox(cx,cy,a,b,h,top,left,right,extra){
+ const Ct=[cx,cy-h];
+ const N=[cx-a+b,cy-h-(a+b)/2],R=[cx+a+b,cy-h+(a-b)/2],F=[cx+a-b,cy-h+(a+b)/2],L=[cx-a-b,cy-h-(a-b)/2];
+ const Fb=[F[0],F[1]+h],Lb=[L[0],L[1]+h],Rb=[R[0],R[1]+h];
+ return '<polygon points="'+P(...L)+' '+P(...F)+' '+P(...Fb)+' '+P(...Lb)+'" fill="'+left+'"/>'
+ +'<polygon points="'+P(...F)+' '+P(...R)+' '+P(...Rb)+' '+P(...Fb)+'" fill="'+right+'"/>'
+ +'<polygon points="'+P(...N)+' '+P(...R)+' '+P(...F)+' '+P(...L)+'" fill="'+top+'" '+(extra||"")+'/>'}
+/* plataforma-despacho: suelo en rombo + caras laterales (elevación) + 2 paredes traseras */
+function isoRoom(cx,cy,rx,color,wallH,elev){
+ const ry=rx/2,N=[cx,cy-ry],E=[cx+rx,cy],S=[cx,cy+ry],W=[cx-rx,cy];
+ const wallL=shade(color,.4),wallR=shade(color,.6),floor=shade(color,.24),floor2=shade(color,.34);
+ let h="";
+ /* caras laterales de la plataforma (grosor) */
+ h+='<polygon points="'+P(...W)+' '+P(...S)+' '+P(S[0],S[1]+elev)+' '+P(W[0],W[1]+elev)+'" fill="'+shade(color,.16)+'"/>';
+ h+='<polygon points="'+P(...S)+' '+P(...E)+' '+P(E[0],E[1]+elev)+' '+P(S[0],S[1]+elev)+'" fill="'+shade(color,.26)+'"/>';
+ /* paredes traseras: izquierda (W-N) más oscura, derecha (N-E) más clara */
+ h+='<polygon points="'+P(W[0],W[1]-wallH)+' '+P(N[0],N[1]-wallH)+' '+P(...N)+' '+P(...W)+'" fill="'+wallL+'"/>';
+ h+='<polygon points="'+P(N[0],N[1]-wallH)+' '+P(E[0],E[1]-wallH)+' '+P(...E)+' '+P(...N)+'" fill="'+wallR+'"/>';
+ /* remate superior de paredes */
+ h+='<polyline points="'+P(W[0],W[1]-wallH)+' '+P(N[0],N[1]-wallH)+' '+P(E[0],E[1]-wallH)+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round"/>';
+ if(wallH>0){const q=(a,b,t,u)=>P(a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t-u);
+  h+='<polygon points="'+q(W,N,.18,wallH-8)+' '+q(W,N,.52,wallH-8)+' '+q(W,N,.52,14)+' '+q(W,N,.18,14)+'" fill="rgba(160,220,255,.28)" stroke="rgba(255,255,255,.35)" stroke-width="2"/>';
+  h+='<polygon points="'+q(N,E,.3,wallH-10)+' '+q(N,E,.62,wallH-10)+' '+q(N,E,.62,16)+' '+q(N,E,.3,16)+'" fill="rgba(255,243,214,.9)" stroke="'+color+'" stroke-width="2.4"/>';}
+ /* suelo en rombo con baldosas iso */
+ h+='<polygon points="'+P(...N)+' '+P(...E)+' '+P(...S)+' '+P(...W)+'" fill="'+floor+'"/>';
+ for(let i=1;i<4;i++){const t=i/4;
+  h+='<line x1="'+(W[0]+(N[0]-W[0])*t)+'" y1="'+(W[1]+(N[1]-W[1])*t)+'" x2="'+(S[0]+(E[0]-S[0])*t)+'" y2="'+(S[1]+(E[1]-S[1])*t)+'" stroke="'+floor2+'" stroke-width="2"/>';
+  h+='<line x1="'+(N[0]+(E[0]-N[0])*t)+'" y1="'+(N[1]+(E[1]-N[1])*t)+'" x2="'+(W[0]+(S[0]-W[0])*t)+'" y2="'+(W[1]+(S[1]-W[1])*t)+'" stroke="'+floor2+'" stroke-width="2"/>';}
+ h+='<polygon points="'+P(...N)+' '+P(...E)+' '+P(...S)+' '+P(...W)+'" fill="none" stroke="'+color+'" stroke-width="3" stroke-linejoin="round"/>';
+ return h}
+/* estantería iso contra la pared izquierda con un libro por bloque */
+function isoShelf(s,cx,cy,rx){
+ const nx=nextOf(s);
+ /* balda: caja larga siguiendo el eje X (hacia abajo-derecha) pegada a la pared W-N */
+ const x0=cx-rx*.6,y0=cy-rx*.22,dx=11,dy=5.5;
+ let h=isoBox(x0+dx*s.total/2,y0+dy*s.total/2+16,dx*s.total/2,10,7,"#5A4128","#42301D","#4E3822");
+ for(let i=1;i<=s.total;i++){const bx=x0+dx*(i-.5),by=y0+dy*(i-.5);
+  const isD=done[s.id].has(i),isC=i===nx,bh=isC?36:30;
+  const top=isD?shade(s.color,1.15):(isC?"#FFF3D6":"#2A3852");
+  const lf=isD?s.color:(isC?"#E8D9AE":"#1E2A42"),rt=isD?shade(s.color,.65):(isC?"#CBB87E":"#16213A");
+  h+=isoBox(bx,by+14,4.5,8,bh,top,lf,rt,isC?'class="openBook"':"");
+  h+='<text x="'+(bx-3)+'" y="'+(by+24)+'" font-size="10" font-weight="900" fill="'+(isD?"#08110B":"#B9CBE8")+'" transform="rotate(26.57 '+(bx-3)+' '+(by+24)+')">'+(isD?"✓":i)+'</text>';}
+ return h}
 function roomSVG(s){
- const nx=nextOf(s),d=done[s.id].size,cx=s.x+s.w/2;
- const bw=Math.min(24,(s.w-36)/s.total), shelfW=bw*s.total, sx=cx-shelfW/2, sy=s.y+58;
- let books="";
- for(let i=1;i<=s.total;i++){const bx=sx+(i-1)*bw,isD=done[s.id].has(i),isC=i===nx;
-  books+='<g><rect x="'+(bx+1)+'" y="'+sy+'" width="'+(bw-2)+'" height="46" rx="3" fill="'+(isD?s.color:"rgba(255,255,255,.05)")+'" stroke="'+(isC?"#fff":s.color)+'" stroke-width="'+(isC?2.6:1.4)+'" '+(isD?"":'stroke-dasharray="4 3"')+'/>'
-  +'<text class="bookLbl" x="'+(bx+bw/2)+'" y="'+(sy+20)+'" text-anchor="middle" fill="'+(isD?"#08110B":"#8FA3C2")+'">'+(bw>=20?"B"+i:i)+'</text>'
-  +(isD?'<text x="'+(bx+bw/2)+'" y="'+(sy+38)+'" text-anchor="middle" font-size="13" font-weight="900" fill="#08110B">✓</text>':"")+'</g>';}
- const deskY=s.y+s.h-52;
- return '<g class="clickable" data-room="'+s.id+'">'
- +'<polygon points="'+s.x+','+(s.y+18)+' '+(cx)+','+s.y+' '+(s.x+s.w)+','+(s.y+18)+' '+(s.x+s.w)+','+(s.y+s.h)+' '+s.x+','+(s.y+s.h)+'" fill="#141E33" stroke="'+s.color+'" stroke-width="3"/>'
- +'<polygon points="'+s.x+','+(s.y+s.h)+' '+(s.x+26)+','+(s.y+s.h-24)+' '+(s.x+s.w-26)+','+(s.y+s.h-24)+' '+(s.x+s.w)+','+(s.y+s.h)+'" fill="#1B2A47"/>'
- +'<text class="roomName" x="'+(s.x+16)+'" y="'+(s.y+42)+'">'+esc(s.icon)+" "+esc(s.name)+'</text>'
- +'<g><rect x="'+(s.x+s.w-118)+'" y="'+(s.y+16)+'" width="104" height="30" rx="9" fill="'+s.color+'"/><text class="plate" x="'+(s.x+s.w-66)+'" y="'+(s.y+37)+'" text-anchor="middle">'+d+"/"+s.total+" · "+s.examLbl+'</text></g>'
- +'<rect x="'+(sx-8)+'" y="'+(sy-8)+'" width="'+(shelfW+16)+'" height="62" rx="6" fill="#0D1526" stroke="#33456B" stroke-width="2"/>'+books
- +'<rect x="'+(cx-95)+'" y="'+deskY+'" width="190" height="16" rx="5" fill="#5A4128"/><rect x="'+(cx-85)+'" y="'+(deskY+16)+'" width="12" height="26" fill="#42301D"/><rect x="'+(cx+73)+'" y="'+(deskY+16)+'" width="12" height="26" fill="#42301D"/>'
- +(nx?'<g class="openBook"><path d="M'+cx+','+(deskY-4)+' q-34,-16 -58,-6 v22 q24,-9 58,4 Z" fill="#FFF3D6" stroke="'+s.color+'" stroke-width="2.4"/><path d="M'+cx+','+(deskY-4)+' q34,-16 58,-6 v22 q-24,-9 -58,4 Z" fill="#FFE9B8" stroke="'+s.color+'" stroke-width="2.4"/><text x="'+cx+'" y="'+(deskY+6)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#5A4128">B'+nx+'</text></g>'
-   +'<circle class="lampGlow" cx="'+(cx+82)+'" cy="'+(deskY-26)+'" r="30" fill="#F5C542" opacity=".5"/><path d="M'+(cx+82)+','+deskY+' v-24 M'+(cx+68)+','+(deskY-24)+' h28 l-6,-14 h-16 Z" fill="#F5C542"/>'
-   :'<text x="'+cx+'" y="'+(deskY-12)+'" text-anchor="middle" font-size="26">🏆 ¡Despacho terminado!</text>')
- +charSVG(s.x+62,deskY-38,s.color,{act:"room:"+s.id,cls:Math.random()>.5?"bob":"bob2"})
- +(s.h<220?bubble(cx,s.y+s.h-24,nx?s.phrase:"¡Todo hecho! 🎉",null,true)
-             :bubble(cx+62,sy+84,nx?s.phrase:"¡Todo hecho! 🎉"))
- +'</g>';
-}
+ const nx=nextOf(s),d=done[s.id].size,cx=s.cx,cy=s.cy,rx=s.rx||205,wallH=54,elev=24;
+ let h='<g class="clickable" data-room="'+s.id+'">';
+ h+=isoRoom(cx,cy,rx,s.color,wallH,elev);
+ h+=isoShelf(s,cx,cy,rx);
+ /* escritorio iso delante del muñeco + libro abierto del bloque actual */
+ const deskX=cx+54,deskY=cy+56;
+ h+=charSVG(cx-34,cy+14,s.color,{act:"room:"+s.id,cls:Math.random()>.5?"bob":"bob2",scale:.95});
+ h+=isoBox(deskX,deskY,44,26,22,"#7A5A36","#4E3822","#5F452A");
+ if(nx){h+='<g class="openBook"><polygon points="'+P(deskX-34,deskY-34)+' '+P(deskX,deskY-44)+' '+P(deskX,deskY-20)+' '+P(deskX-34,deskY-12)+'" fill="#FFF3D6" stroke="'+s.color+'" stroke-width="2.2"/>'
+  +'<polygon points="'+P(deskX,deskY-44)+' '+P(deskX+34,deskY-34)+' '+P(deskX+34,deskY-12)+' '+P(deskX,deskY-20)+'" fill="#FFE9B8" stroke="'+s.color+'" stroke-width="2.2"/>'
+  +'<text x="'+deskX+'" y="'+(deskY-24)+'" text-anchor="middle" font-size="15" font-weight="900" fill="#5A4128">B'+nx+'</text></g>'
+  +'<circle class="lampGlow" cx="'+(deskX+62)+'" cy="'+(deskY-52)+'" r="26" fill="#F5C542" opacity=".45"/>'
+  +isoBox(deskX+62,deskY+6,10,10,44,"#F5C542","#B8912A","#D9AE35");}
+ else h+='<text x="'+deskX+'" y="'+(deskY-34)+'" text-anchor="middle" font-size="30">🏆</text>';
+ /* rótulo + placa como capa plana sobre la pared */
+ const ty=cy-rx/2-wallH;
+ h+='<g pointer-events="none"><rect x="'+(cx-118)+'" y="'+(ty-40)+'" width="236" height="38" rx="12" fill="rgba(10,14,20,.92)" stroke="'+s.color+'" stroke-width="2.4"/>'
+ +'<text x="'+(cx-104)+'" y="'+(ty-14)+'" font-size="21" font-weight="800" fill="#fff">'+esc(s.icon)+" "+esc(s.name)+'</text>'
+ +'<rect x="'+(cx+38)+'" y="'+(ty-34)+'" width="72" height="26" rx="8" fill="'+s.color+'"/>'
+ +'<text class="plate" x="'+(cx+74)+'" y="'+(ty-16)+'" text-anchor="middle">'+d+"/"+s.total+'</text></g>';
+ h+='</g>';return h}
 function renderMap(){
- let h='<rect x="0" y="0" width="1000" height="780" fill="transparent"/>';
- SUBS.forEach(s=>h+=roomSVG(s));
- /* plaza central + Luna encargada */
- h+='<g><polygon points="350,190 500,150 650,190 650,555 350,555" fill="#1A2138" stroke="#F5C542" stroke-width="3"/>'
- +'<circle cx="500" cy="330" r="105" fill="#222C4C" stroke="#33456B" stroke-width="2"/><circle cx="500" cy="330" r="72" fill="none" stroke="#F5C542" stroke-width="2" stroke-dasharray="7 7"/>'
- +'<text class="roomName" x="500" y="196" text-anchor="middle" fill="#F5C542">⭐ Plaza · Luna encargada</text>'
- +charSVG(500,320,"#F5C542",{ears:true,clipboard:true,act:"luna",hair:"#2A2A3A"})
- +bubble(500,232,"¡Reparto las tareas de hoy! 📋","lunaBubble")
- +'<text x="500" y="430" text-anchor="middle" font-size="15" font-weight="800" fill="#9FB2CC">Zona de servicios</text>'
- +charSVG(405,482,"#4F8CFF",{code:true,act:"svc:Programador 💻|Yo monto y arreglo las webs."})
- +charSVG(500,482,"#FF7AC8",{palette:true,act:"svc:Creativo 🎨|Yo diseño: colores, dibujos y que se vea bonito."})
- +charSVG(595,482,"#35D07F",{magnifier:true,checklist:true,act:"svc:Verificador 🔍|Yo reviso que todo funcione y busco datos."})
- +[[405,"Programador","#4F8CFF"],[500,"Creativo","#FF7AC8"],[595,"Verificador","#35D07F"]].map(function(n){
-   return '<g pointer-events="none"><rect x="'+(n[0]-46)+'" y="532" width="92" height="20" rx="10" fill="rgba(10,14,20,.88)" stroke="'+n[2]+'" stroke-width="1.6"/>'
-   +'<text x="'+n[0]+'" y="546" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">'+n[1]+'</text></g>'}).join("")
- +'</g>';
- /* archivero */
- h+='<g class="clickable" data-room="archivo"><polygon points="20,600 170,575 320,600 320,765 20,765" fill="#141E33" stroke="#C98F4E" stroke-width="3"/>'
- +'<text class="roomName" x="36" y="632">🗄️ Archivero</text>';
- for(let r=0;r<3;r++)for(let c=0;c<4;c++)h+='<rect x="'+(38+c*46)+'" y="'+(668+r*30)+'" width="40" height="24" rx="4" fill="#243453" stroke="#C98F4E" stroke-width="1.6"/><rect x="'+(50+c*46)+'" y="'+(677+r*30)+'" width="16" height="5" rx="2" fill="#C98F4E"/>';
- h+=charSVG(268,700,"#C98F4E",{glasses:true,act:"archivo"})+bubble(248,642,"PDFs 📁")+'</g>';
- /* café */
- h+='<g class="clickable" data-room="cafe"><polygon points="680,600 830,575 980,600 980,765 680,765" fill="#141E33" stroke="#FF7AC8" stroke-width="3"/>'
- +'<text class="roomName" x="696" y="632">☕ Café</text>'
- +'<rect x="716" y="700" width="150" height="14" rx="5" fill="#5A4128"/>'
- +'<g class="lampGlow"><path d="M756,668 q5,-12 0,-22 M786,668 q5,-12 0,-22 M816,668 q5,-12 0,-22" stroke="#BFD4F2" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
- +'<path d="M738,672 h96 l-10,28 h-76 Z" fill="#fff"/><path d="M834,678 q26,4 2,18" fill="none" stroke="#fff" stroke-width="6"/>'
- +charSVG(922,700,"#FF7AC8",{coffee:true,act:"cafe"})+bubble(898,642,"Pausa ☕")+'</g>';
+ /* fondo: suelo infinito iso oscuro */
+ let h='<rect x="-200" y="-100" width="1400" height="1200" fill="transparent"/>';
+ for(let i=-8;i<18;i++){h+='<line x1="'+(i*90-400)+'" y1="980" x2="'+(i*90+560)+'" y2="500" stroke="#141E33" stroke-width="2"/>';
+  h+='<line x1="'+(i*90-400)+'" y1="500" x2="'+(i*90+560)+'" y2="980" stroke="#111A2C" stroke-width="2"/>';}
+ /* orden por profundidad: filas traseras primero */
+ const order=[...SUBS].sort((a,b)=>a.cy-b.cy);
+ order.filter(s=>s.cy<500).forEach(s=>h+=roomSVG(s));
+ /* plaza central elevada con Luna + servicios */
+ const pcx=500,pcy=424;
+ h+='<g>'+isoRoom(pcx,pcy,178,"#F5C542",0,30);
+ h+='<polygon points="'+P(pcx,pcy-62)+' '+P(pcx+124,pcy)+' '+P(pcx,pcy+62)+' '+P(pcx-124,pcy)+'" fill="none" stroke="#F5C542" stroke-width="2.4" stroke-dasharray="8 7"/>';
+ h+=charSVG(pcx,pcy-38,"#F5C542",{ears:true,clipboard:true,act:"luna",hair:"#2A2A3A",scale:1.02});
+ h+=bubble(pcx,pcy-118,"¡Reparto las tareas de hoy! 📋","lunaBubble");
+ h+=charSVG(pcx-92,pcy+30,"#4F8CFF",{code:true,act:"svc:Programador 💻|Yo monto y arreglo las webs.",scale:.8});
+ h+=charSVG(pcx,pcy+62,"#FF7AC8",{palette:true,act:"svc:Creativo 🎨|Yo diseño: colores, dibujos y que se vea bonito.",scale:.8});
+ h+=charSVG(pcx+92,pcy+30,"#35D07F",{magnifier:true,checklist:true,act:"svc:Verificador 🔍|Yo reviso que todo funcione y busco datos.",scale:.8});
+ h+=[[pcx-92,pcy-32,"Programador","#4F8CFF"],[pcx,pcy+2,"Creativo","#FF7AC8"],[pcx+92,pcy-32,"Verificador","#35D07F"]].map(function(n){
+   return '<g pointer-events="none"><rect x="'+(n[0]-50)+'" y="'+n[1]+'" width="100" height="21" rx="10" fill="rgba(10,14,20,.9)" stroke="'+n[3]+'" stroke-width="1.6"/>'
+   +'<text x="'+n[0]+'" y="'+(n[1]+15)+'" text-anchor="middle" font-size="12.5" font-weight="800" fill="#fff">'+n[2]+'</text></g>'}).join("");
+ h+='<g pointer-events="none"><rect x="'+(pcx-100)+'" y="'+(pcy+88)+'" width="200" height="36" rx="12" fill="rgba(10,14,20,.92)" stroke="#F5C542" stroke-width="2.4"/>'
+ +'<text x="'+pcx+'" y="'+(pcy+110)+'" text-anchor="middle" font-size="18" font-weight="800" fill="#F5C542">⭐ Plaza · Luna encargada</text></g></g>';
+ order.filter(s=>s.cy>=500&&s.id!=="redes").forEach(s=>h+=roomSVG(s));
+ /* archivero: plataforma iso con armarios-caja */
+ const ax=174,ay=908;
+ h+='<g class="clickable" data-room="archivo">'+isoRoom(ax,ay,158,"#C98F4E",48,24);
+ for(let r=0;r<2;r++)for(let c=0;c<3;c++){
+  const bx=ax-96+c*62+r*30,by=ay-38+c*31-r*15;
+  h+=isoBox(bx,by,24,18,42,"#8A6D3E","#5F4A28","#75592F");
+  h+='<polygon points="'+P(bx-16,by-44)+' '+P(bx+4,by-34)+' '+P(bx+4,by-22)+' '+P(bx-16,by-32)+'" fill="#243453" stroke="#C98F4E" stroke-width="1.6"/>';}
+ h+=charSVG(ax+56,ay+26,"#C98F4E",{glasses:true,act:"archivo",scale:.9});
+ h+='<g pointer-events="none"><rect x="'+(ax-104)+'" y="'+(ay-178)+'" width="208" height="36" rx="12" fill="rgba(10,14,20,.92)" stroke="#C98F4E" stroke-width="2.4"/>'
+ +'<text x="'+ax+'" y="'+(ay-154)+'" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">🗄️ Archivero · PDFs</text></g></g>';
+ /* café: plataforma iso con mesa-caja y taza */
+ const fx=826,fy=908;
+ h+='<g class="clickable" data-room="cafe">'+isoRoom(fx,fy,158,"#FF7AC8",48,24);
+ h+=isoBox(fx-30,fy+36,66,40,24,"#7A5A36","#4E3822","#5F452A");
+ h+='<g class="lampGlow"><path d="M'+(fx-52)+','+(fy-30)+' q5,-13 0,-24 M'+(fx-30)+','+(fy-34)+' q5,-13 0,-24 M'+(fx-8)+','+(fy-30)+' q5,-13 0,-24" stroke="#BFD4F2" stroke-width="4" fill="none" stroke-linecap="round"/></g>'
+ +'<polygon points="'+P(fx-70,fy-24)+' '+P(fx+10,fy-24)+' '+P(fx-2,fy+8)+' '+P(fx-58,fy+8)+'" fill="#fff"/>'
+ +'<ellipse cx="'+(fx-30)+'" cy="'+(fy-24)+'" rx="40" ry="9" fill="#6B4226"/>'
+ +'<path d="M'+(fx+10)+','+(fy-16)+' q26,4 2,18" fill="none" stroke="#fff" stroke-width="6"/>';
+ h+=charSVG(fx+64,fy+24,"#FF7AC8",{coffee:true,act:"cafe",scale:.9});
+ h+='<g pointer-events="none"><rect x="'+(fx-84)+'" y="'+(fy-178)+'" width="168" height="36" rx="12" fill="rgba(10,14,20,.92)" stroke="#FF7AC8" stroke-width="2.4"/>'
+ +'<text x="'+fx+'" y="'+(fy-154)+'" text-anchor="middle" font-size="20" font-weight="800" fill="#fff">☕ Café</text></g></g>';
+ h+=roomSVG(SUBS.find(s=>s.id==="redes"));
  $("world").innerHTML=h;
  const td=totalDone();$("globalBar").style.width=(td/TOTAL*100)+"%";
  $("globalTxt").textContent=td+"/"+TOTAL+" bloques · "+Math.round(td/TOTAL*100)+"%";
  document.querySelectorAll("[data-room]").forEach(el=>el.addEventListener("click",e=>{if(moved)return;openRoom(el.dataset.room)}));
- document.querySelectorAll(".charG").forEach(el=>el.addEventListener("click",e=>{if(moved)return;const a=el.dataset.act;if(!a)return;
+ document.querySelectorAll(".charG").forEach(el=>el.addEventListener("click",e=>{e.stopPropagation();if(moved)return;const a=el.dataset.act;if(!a)return;
    if(a.startsWith("room:"))openRoom(a.slice(5));else if(a==="luna")lunaReparte();else if(a==="archivo")openArchivo();
    else if(a==="cafe")openCafe();else if(a.startsWith("svc:")){const p=a.slice(4).split("|");openSheet("<h2>"+esc(p[0])+"</h2><p class='sub'>"+esc(p[1])+"</p>")}}));
 }
@@ -197,14 +264,14 @@ function renderMap(){
 /* ---------- zoom / pan ---------- */
 let view={k:1,x:0,y:0},moved=false;
 function applyView(){$("world").setAttribute("transform","translate("+view.x+","+view.y+") scale("+view.k+")")}
-function zoomTo(cx,cy,k){view={k:k,x:500-cx*k,y:390-cy*k};applyView()}
+function zoomTo(cx,cy,k){view={k:k,x:500-cx*k,y:545-cy*k};applyView()}
 function homeView(){const r=$("mapWrap").getBoundingClientRect();
  if(r.width&&r.height&&r.width/r.height<0.9){ /* movil vertical: llenar alto, centrado en la plaza */
-  const base=Math.min(r.width/1000,r.height/780);
-  const k=Math.max(1,Math.min(2.2,0.88*r.height/(780*base)));
-  zoomTo(500,400,k);
+  const base=Math.min(r.width/1000,r.height/1090);
+  const k=Math.max(1,Math.min(2.2,0.92*r.height/(1090*base)));
+  zoomTo(500,545,k);
  }else{view={k:1,x:0,y:0};applyView()}}
-function zoomCenter(f){const cx=(500-view.x)/view.k,cy=(390-view.y)/view.k;
+function zoomCenter(f){const cx=(500-view.x)/view.k,cy=(545-view.y)/view.k;
  zoomTo(cx,cy,Math.max(.6,Math.min(3,view.k*f)))}
 $("zIn").onclick=()=>zoomCenter(1.3);
 $("zOut").onclick=()=>zoomCenter(1/1.3);
@@ -212,7 +279,7 @@ $("zReset").onclick=()=>{homeView();closeSheet()};
 (function(){const wrap=$("mapWrap"),pts=new Map();let last=null,pinchD=0;
  wrap.addEventListener("pointerdown",e=>{if(e.target.closest("button,#sheet"))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=false;last={x:e.clientX,y:e.clientY}});
  wrap.addEventListener("pointermove",e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
-  const r=wrap.getBoundingClientRect(),sx=1000/r.width,sy=780/r.height;
+  const r=wrap.getBoundingClientRect(),sc=Math.min(r.width/1000,r.height/1090),sx=1/sc,sy=1/sc;
   if(pts.size===2){const p=[...pts.values()],d=Math.hypot(p[0].x-p[1].x,p[0].y-p[1].y);
    if(pinchD)view.k=Math.max(.6,Math.min(3,view.k*d/pinchD));pinchD=d;moved=true;applyView();return}
   if(last){const dx=(e.clientX-last.x)*sx,dy=(e.clientY-last.y)*sy;
@@ -236,7 +303,7 @@ function daysTo(iso){return Math.ceil((new Date(iso+"T10:00:00")-Date.now())/864
 function openRoom(id){
  if(id==="archivo")return openArchivo(); if(id==="cafe")return openCafe();
  const s=SUBS.find(x=>x.id===id),nx=nextOf(s),d=done[s.id].size;
- zoomTo(s.x+s.w/2,s.y+s.h/2,1.55);
+ zoomTo(s.cx,s.cy-30,1.5);
  let books="";for(let i=1;i<=s.total;i++){const isD=done[s.id].has(i);
   books+='<button class="book '+(isD?"done":"")+(i===nx?" cur":"")+'" data-toggle="'+s.id+":"+i+'" style="'+(isD?"background:"+s.color+";border-color:"+s.color:"border-color:"+s.color)+"\">B"+i+(isD?" ✓":"")+"</button>"}
  openSheet('<h2>'+esc(s.icon)+" "+esc(s.name)+' <span style="color:'+s.color+'">'+d+"/"+s.total+"</span></h2>"
@@ -260,12 +327,15 @@ function openHoy(){
  document.querySelectorAll("[data-go]").forEach(b=>b.onclick=()=>openRoom(b.dataset.go));
  document.querySelectorAll("[data-done]").forEach(b=>b.onclick=()=>{const[a,n]=b.dataset.done.split(":");toggleBlock(a,+n,true);setTimeout(openHoy,900)});
 }
+function toScreen(x,y){const r=$("mapWrap").getBoundingClientRect(),sc=Math.min(r.width/1000,r.height/1090);
+ const ox=(r.width-1000*sc)/2,oy=(r.height-1090*sc)/2;
+ return [ox+(x*view.k+view.x)*sc,oy+(y*view.k+view.y)*sc]}
 function lunaReparte(){
  const wrap=$("mapWrap"),r=wrap.getBoundingClientRect();
  SUBS.forEach((s,i)=>{const nx=nextOf(s);if(!nx)return;
   const c=document.createElement("div");c.className="flyCard";c.textContent=s.name+" B"+nx;c.style.background=s.color;c.style.color="#fff";
-  c.style.left=(r.width/2-30)+"px";c.style.top=(r.height*0.38)+"px";wrap.appendChild(c);
-  const tx=(s.x+s.w/2)/1000*r.width-r.width/2+30,ty=(s.y+s.h/2)/780*r.height-r.height*0.38;
+  const st=toScreen(500,424);c.style.left=(st[0]-30)+"px";c.style.top=st[1]+"px";wrap.appendChild(c);
+  const en=toScreen(s.cx,s.cy-40),tx=en[0]-st[0]+30,ty=en[1]-st[1];
   c.animate([{transform:"translate(0,0) rotate(0)",opacity:1},{transform:"translate("+tx+"px,"+ty+"px) rotate("+(i%2?14:-14)+"deg)",opacity:.95}],{duration:950,delay:i*130,easing:"cubic-bezier(.2,.8,.3,1)"}).onfinish=()=>c.remove();});
  toast("🌙 Luna ha repartido las tareas");setTimeout(openHoy,700);
 }
@@ -288,9 +358,9 @@ async function toggleBlock(id,n,celebrate){
  if(now&&celebrate){ /* libro vuela a la estantería + muñeco salta */
   const wrap=$("mapWrap"),r=wrap.getBoundingClientRect(),c=document.createElement("div");
   c.className="flyCard";c.textContent="📕 B"+n;c.style.background=s.color;c.style.color="#fff";
-  c.style.left=((s.x+s.w/2)/1000*r.width-24)+"px";c.style.top=((s.y+s.h-90)/780*r.height)+"px";wrap.appendChild(c);
-  c.animate([{transform:"translate(0,0) scale(1.25)"},{transform:"translate(0,-"+(s.h-150)/780*r.height+"px) scale(.8) rotate(-8deg)"}],{duration:800,easing:"ease-in-out"}).onfinish=()=>c.remove();
-  document.querySelectorAll(".charG").forEach(g=>{if(g.dataset.act==="room:"+id){g.classList.add("jump");setTimeout(()=>g.classList.remove("jump"),750)}});
+  const sp=toScreen(s.cx,s.cy+30);c.style.left=(sp[0]-24)+"px";c.style.top=sp[1]+"px";wrap.appendChild(c);
+  c.animate([{transform:"translate(0,0) scale(1.25)"},{transform:"translate(0,-90px) scale(.8) rotate(-8deg)"}],{duration:800,easing:"ease-in-out"}).onfinish=()=>c.remove();
+  document.querySelectorAll(".charG").forEach(g=>{if(g.dataset.act==="room:"+id){const w=g.querySelector(".bob,.bob2");if(w){w.classList.add("jump");setTimeout(()=>w.classList.remove("jump"),750)}}});
   toast("🎉 "+s.name+" B"+n+" hecho · "+done[id].size+"/"+s.total);
  }else toast(now?"✓ "+s.name+" B"+n+" hecho":"↩️ "+s.name+" B"+n+" desmarcado");
  try{const r=await fetch(SB+"/rest/v1/study_progress",{method:"POST",
