@@ -57,6 +57,11 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 .file .nm{flex:1 1 140px;min-width:0;word-break:break-all;font-size:13px}.file small{color:#9FB2CC;display:block}
 .file button{padding:7px 9px;min-height:44px;font-size:13px}.file select{width:auto;padding:6px;min-height:44px;font-size:12px}
 .note{font-size:12px;color:#8FA3C2;line-height:1.45}
+.msg{background:#16213A;border-radius:14px;padding:10px 12px;margin-bottom:8px;font-size:14px;line-height:1.45}
+.msg.me{background:#2A3A5E;margin-left:32px}.msg small{display:block;color:#9FB2CC;margin-top:4px;font-size:12px}
+.chip{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11.5px;font-weight:700;background:#33456B}
+.chip.working{background:#F5C542;color:#201600}.chip.done{background:#35D07F;color:#08110B}.chip.error{background:#FF5A5A;color:#2A0505}
+#pedidoTxt{width:100%;min-height:64px;resize:vertical;font:inherit;background:#121A2A;color:#EAF0FA;border:1px solid #2C3A55;border-radius:12px;padding:11px}
 #timer{font-size:56px;font-weight:800;text-align:center;margin:8px 0;font-variant-numeric:tabular-nums}
 .steam{text-align:center;font-size:26px}.steam i{display:inline-block;font-style:normal;animation:steam 1.6s infinite}
 .steam i:nth-child(2){animation-delay:.4s}.steam i:nth-child(3){animation-delay:.8s}
@@ -70,7 +75,7 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 @media(prefers-reduced-motion:reduce){.book.cur,.steam i{animation:none}#sheet{transition:none}}
 </style></head><body>
 <div id="app">
-<header><h1>🏢 Oficina 🌙</h1><span class="ver">v3D.1 · archivero 📦</span><div id="global"><div class="bar"><i id="globalBar" style="width:28%"></i></div><div id="globalTxt">19/69 · 28%</div></div>
+<header><h1>🏢 Oficina 🌙</h1><span class="ver">v3D.2 · pedidos 💬</span><div id="global"><div class="bar"><i id="globalBar" style="width:28%"></i></div><div id="globalTxt">19/69 · 28%</div></div>
 <button id="lockBtn" title="Bloquear">🔒</button></header>
 <div id="sceneWrap">
 <div id="liveTag">⏳ cargando progreso…</div>
@@ -84,6 +89,7 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 <button data-nav="mapa" class="on"><span>🗺️</span>Mapa</button>
 <button data-nav="hoy"><span>📋</span>Hoy</button>
 <button data-nav="archivo"><span>🗄️</span>Archivo</button>
+<button data-nav="pedidos"><span>💬</span>Pedidos</button>
 <button data-nav="cafe"><span>☕</span>Café</button>
 </nav></div>
 <div id="lockScreen"><div class="lockCard"><div class="big">🌙🔒</div><h2 id="lockTitle">Oficina de estudio</h2>
@@ -528,13 +534,15 @@ function moveAgent(a,x,z,onArrive){a.path=findPath(a.group.position.x,a.group.po
 function goHome(a){a.state=a.subj&&!nextOf(SUBS.find(s=>s.id===a.subj))?"DESCANSO":"TRABAJANDO";
  moveAgent(a,a.home.x,a.home.z,()=>{a.face=a.home.face;refreshBubbles()});refreshBubbles()}
 function refreshBubbles(){SUBS.forEach(s=>{const a=agents["ag-"+s.id],nx=nextOf(s);
-  if(a.state==="ENTREGANDO")a.bubble="📦 entregando";
+  if(a.bubbleCustom)a.bubble=a.bubbleCustom;
+  else if(a.state==="ENTREGANDO")a.bubble="📦 entregando";
   else if(a.state==="DESCANSO")a.bubble=nx?"☕ pausa":"🏆 "+s.name+" terminado";
   else a.bubble=nx?s.name+" B"+nx:"🏆 terminado";});
  const ar=agents.archivero;ar.bubble=ar.bubbleCustom||(ar.state==="ENTREGANDO"?"📦 archivando":"🗄️ "+archiveCountTxt);
- agents.programador.bubble=agents.programador.state==="REUNION"?"💻 a la orden":"💻 MP";
- agents.creativo.bubble=agents.creativo.state==="REUNION"?"🎨 a la orden":"🎨 visual";
- agents.verificador.bubble=agents.verificador.state==="REUNION"?"🔍 a la orden":"🔍 revisando";}
+ agents.programador.bubble=agents.programador.bubbleCustom||(agents.programador.state==="REUNION"?"💻 a la orden":"💻 MP");
+ agents.creativo.bubble=agents.creativo.bubbleCustom||(agents.creativo.state==="REUNION"?"🎨 a la orden":"🎨 visual");
+ agents.verificador.bubble=agents.verificador.bubbleCustom||(agents.verificador.state==="REUNION"?"🔍 a la orden":"🔍 revisando");
+ if(agents.luna.bubbleCustom)agents.luna.bubble=agents.luna.bubbleCustom;}
 function redrawPlane(mesh,lines,bg,fg){if(!mesh)return;const c=mesh.material.map.image,g=c.getContext("2d");
  g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
  const fs=Math.min(c.height/(lines.length+0.6),64);g.font="bold "+fs+"px system-ui,sans-serif";
@@ -640,7 +648,7 @@ SUBS.forEach(s=>{if(!nextOf(s)){const a=agents["ag-"+s.id];a.state="DESCANSO";
 refreshBubbles();
 
 /* ---------- burbujas HTML ---------- */
-const bubbleEls=[0,1,2].map(()=>{const d=document.createElement("div");d.className="bubble";
+const bubbleEls=[0,1,2,3].map(()=>{const d=document.createElement("div");d.className="bubble";
  d.style.display="none";$("bubbles").appendChild(d);return d});
 const projV=new THREE.Vector3();
 function project(x,y,z){projV.set(x,y,z).project(camera);
@@ -652,10 +660,10 @@ function updateLabelsBubbles(){
   el.style.left=Math.max(hw,Math.min(W-hw,p[0]))+"px";
   el.style.top=Math.max(hh,Math.min(H-4,p[1]))+"px";
   el.style.display=(p[2]&&p[0]>-70&&p[0]<W+70&&p[1]>-40&&p[1]<H+40)?"block":"none";});
- const prio=a=>a.state==="ENTREGANDO"?3:(a.id==="luna"?2:1);
+ const prio=a=>a.state==="TASK"?4:(a.state==="ENTREGANDO"?3:(a.id==="luna"?2:1));
  const cands=Object.values(agents).filter(a=>a.bubble&&
-   (a.state==="ENTREGANDO"||(a.id==="luna"&&viewSize<24)||viewSize<14))
-  .sort((a,b)=>prio(b)-prio(a)).slice(0,3);
+   (a.state==="ENTREGANDO"||a.state==="TASK"||a.bubbleCustom||(a.id==="luna"&&viewSize<24)||viewSize<14))
+  .sort((a,b)=>prio(b)-prio(a)).slice(0,4);
  bubbleEls.forEach((el,i)=>{const a=cands[i];
   if(!a){el.style.display="none";return}
   const p=project(a.group.position.x,a.group.position.y+2.55,a.group.position.z);
@@ -687,7 +695,7 @@ function updateAgents(dt,t){Object.values(agents).forEach(a=>{const g=a.group;
  a.legL.rotation.x+=(swing-a.legL.rotation.x)*Math.min(1,dt*12);
  a.legR.rotation.x+=(-swing-a.legR.rotation.x)*Math.min(1,dt*12);
  let armTargetL=-swing*0.8,armTargetR=swing*0.8;
- if(!moving&&a.state==="TRABAJANDO"&&a.subj){armTargetL=-0.95+(REDUCED?0:Math.sin(t*7+a.phase)*0.13);
+ if(!moving&&(a.state==="TASK"||(a.state==="TRABAJANDO"&&a.subj))){armTargetL=-0.95+(REDUCED?0:Math.sin(t*7+a.phase)*0.13);
   armTargetR=-0.95+(REDUCED?0:Math.cos(t*7+a.phase)*0.13);}
  if(!moving&&a.state==="REUNION"&&a.id==="luna"&&!REDUCED){
   armTargetR=-1.5+Math.sin(t*3.2)*0.35;armTargetL=-0.4;}
@@ -782,7 +790,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("on",x===b));
  const n=b.dataset.nav;
  if(n==="mapa"){closeSheet();focusCam(0,0,fitView())}
- if(n==="hoy")openHoy();if(n==="archivo")openArchivo();if(n==="cafe")openCafe();});
+ if(n==="hoy")openHoy();if(n==="archivo")openArchivo();if(n==="cafe")openCafe();if(n==="pedidos")openPedidos();});
 function openAgent(id){const a=agents[id];
  if(a.subj)return openRoom(a.subj);
  if(id==="luna")return openHoy();
@@ -1072,6 +1080,114 @@ async function uploadFiles(files){
   files.length===1?files[0].name:ok+" archivos a "+curFolder);
  openArchivo();}
 
+
+/* ---------- pedidos: chat interno -> cola Supabase Storage -> Luna trabaja ---------- */
+const PED_PREFIX="oficina-pedidos/";
+let pedidos=[], pedidosOK=null, activeTask=null;
+const TARGETS=[["fisica",/f[ií]sica/i],["electronica",/electr[oó]nica|circuito/i],
+ ["redes",/redes|subnet|vlsm|radioenlace/i],["mate",/mate|matem[aá]tica|taylor/i],
+ ["mp",/\bmp\b|java|programaci[oó]n de la asignatura/i],
+ ["archivero",/archiv|pdf|carpeta|mueve.*archivo/i],
+ ["creativo",/creativo|dise[ñn]o|colores|dibujo/i],
+ ["verificador",/verifica|revisa|comprueba|busca datos/i],
+ ["programador",/web|app|c[oó]digo|programa|arregla|oficina/i]];
+function targetOf(text){for(const[t,re]of TARGETS)if(re.test(text))return t;return "luna"}
+function agentFor(t){return agents[t]||agents["ag-"+t]||agents.luna}
+function agentLabel(t){const s=SUBS.find(x=>x.id===t);return s?s.name:
+ ({archivero:"Archivero",creativo:"Creativo",verificador:"Verificador",programador:"Programador",luna:"Luna"})[t]||t}
+async function pedUpload(ped){const r=await fetch(SB+"/storage/v1/object/product-images/"+PED_PREFIX+ped.id+".json",
+ {method:"POST",headers:{...HDR,"Content-Type":"application/json","x-upsert":"true"},
+  body:JSON.stringify(ped)});if(!r.ok)throw new Error(r.status)}
+async function loadPedidos(){try{
+  const r=await fetch(SB+"/storage/v1/object/list/product-images",{method:"POST",
+   headers:{...HDR,"Content-Type":"application/json"},
+   body:JSON.stringify({prefix:PED_PREFIX,limit:100,sortBy:{column:"name",order:"desc"}})});
+  if(!r.ok)throw new Error(r.status);
+  const names=(await r.json()).filter(o=>o.id&&o.name.endsWith(".json")).slice(0,25);
+  const out=[];
+  for(const o of names){try{const d=await fetch(SB+"/storage/v1/object/product-images/"+PED_PREFIX+o.name,{headers:HDR});
+    if(d.ok)out.push(await d.json())}catch(e){}}
+  try{const rr=await fetch(SB+"/rest/v1/gemini_requests?select=block_id,status,chat_url&block_id=like.oficina-*",{headers:HDR});
+   if(rr.ok){const rows=await rr.json();
+    out.forEach(p=>{const row=rows.find(x=>x.block_id==="oficina-"+p.id);
+     if(row){p.status=row.status;if(row.chat_url&&!p.result)p.result=row.chat_url}});}}catch(e){}
+  pedidos=out.sort((a,b)=>a.created<b.created?-1:1);pedidosOK=true;
+ }catch(e){pedidosOK=false}
+ syncTaskAnimation();
+ if(currentSheet==="pedidos")renderPedidos(false);}
+function shortTask(t){return t.length>42?t.slice(0,42)+"…":t}
+/* Luna encargada va al agente destino, le dice la tarea y el agente trabaja
+   de verdad (estado TASK) hasta que el pedido pasa a done/error en Supabase. */
+function startTaskAnimation(ped,walk){
+ const target=ped.target||targetOf(ped.text), a=agentFor(target), luna=agents.luna;
+ if(activeTask&&activeTask.id===ped.id&&activeTask.phase==="working")return;
+ activeTask={id:ped.id,target,phase:walk?"walking":"working"};
+ closeSheet();carryFollow=luna;
+ luna.bubbleCustom="🌙 voy a avisar a "+agentLabel(target);refreshBubbles();
+ addLog("💬 Pedido: «"+shortTask(ped.text)+"» → "+agentLabel(target));
+ const arrive=()=>{luna.face=Math.atan2(a.group.position.x-luna.group.position.x,
+    a.group.position.z-luna.group.position.z);
+   luna.bubbleCustom="🌙 "+agentLabel(target)+": "+shortTask(ped.text);
+   a.bubbleCustom="👍 vale, me pongo a trabajar";refreshBubbles();
+   setTimeout(()=>{a.state="TASK";activeTask.phase="working";
+     a.bubbleCustom="⚙️ trabajando: "+shortTask(ped.text);refreshBubbles();
+     luna.bubbleCustom="🌙 supervisando…";carryFollow=a;
+     setTimeout(()=>{luna.bubbleCustom="";moveAgent(luna,1.9,1.9,()=>{luna.face=-2.2;refreshBubbles()});
+       refreshBubbles()},1800);},1600);};
+ if(walk&&a!==luna){const dx=a.group.position.x,dz=a.group.position.z;
+   moveAgent(luna,dx+(dx>0?-1.5:1.5),dz+1.1,arrive);}
+ else arrive();}
+function stopTaskAnimation(ped){
+ const a=agentFor(ped.target||targetOf(ped.text));
+ a.state="TRABAJANDO";a.jumpT=0.9;
+ a.bubbleCustom=ped.status==="done"?"✅ terminado":"⚠️ no pude, míralo en Pedidos";
+ agents.luna.bubbleCustom=ped.status==="done"?"🌙 ✅ hecho: "+shortTask(ped.text):"🌙 ⚠️ pedido con problema";
+ carryFollow=null;activeTask=null;refreshBubbles();
+ addLog((ped.status==="done"?"✅ Pedido terminado: ":"⚠️ Pedido con problema: ")+shortTask(ped.text));
+ toast(ped.status==="done"?"✅ Pedido terminado":"⚠️ Pedido con problema, mira Pedidos");
+ setTimeout(()=>{a.bubbleCustom="";agents.luna.bubbleCustom="";goHome(a);refreshBubbles()},3500);}
+function syncTaskAnimation(){
+ const act=pedidos.filter(p=>p.status==="pending"||p.status==="working");
+ const cur=act[act.length-1];
+ if(cur){if(!activeTask||activeTask.id!==cur.id)startTaskAnimation(cur,true);
+   else if(cur.status==="working"&&activeTask.phase==="walking")activeTask.phase="working";}
+ else if(activeTask){const ped=pedidos.find(p=>p.id===activeTask.id);
+   if(ped&&(ped.status==="done"||ped.status==="error"))stopTaskAnimation(ped);
+   else activeTask=null;}}
+const STATUS_LBL={pending:"⏳ en cola, Luna lo recoge",working:"⚙️ trabajando de verdad",
+ done:"✅ terminado",error:"⚠️ problema"};
+function renderPedidos(focus){
+ const list=pedidos.slice(-15);
+ openSheet("<h2>💬 Pedidos a Luna</h2><p class='sub'>Escribe aquí lo que quieres y Luna lo recoge de la cola "
+  +"(Supabase), va a avisar al agente que toque y lo verás trabajando hasta que termine de verdad. "
+  +"No es un chat al instante: la respuesta queda aquí abajo.</p>"
+  +(pedidosOK===false?"<p class='sub'>🟠 Sin conexión con Supabase ahora mismo.</p>":"")
+  +(list.length?list.map(p=>'<div class="msg me">🧑 '+esc(p.text)
+     +'<small>'+esc(new Date(p.created).toLocaleString("es-ES",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}))
+     +' · para '+esc(agentLabel(p.target||targetOf(p.text)))+'</small></div>'
+     +'<div class="msg">🌙 <span class="chip '+esc(p.status)+'">'+esc(STATUS_LBL[p.status]||p.status)+"</span>"
+     +(p.result?"<br>"+esc(p.result):"")+"</div>").join("")
+   :"<p class='note'>Aún no hay pedidos. Prueba: «créame en el espacio el nuevo bloque de Física».</p>")
+  +'<textarea id="pedidoTxt" placeholder="Pide algo… ej.: créame el nuevo bloque de Física en su espacio"></textarea>'
+  +'<button class="primary" id="pedidoSend" style="width:100%;margin-top:8px">📨 Enviar pedido</button>',"pedidos");
+ const ta=$("pedidoTxt");if(focus&&ta)ta.focus();
+ $("pedidoSend").onclick=async()=>{const text=ta.value.trim();if(!text)return toast("Escribe el pedido");
+   const ped={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+     text,target:targetOf(text),status:"pending",
+     created:new Date().toISOString(),updated:new Date().toISOString(),result:""};
+   try{await pedUpload(ped);
+     await fetch(SB+"/rest/v1/gemini_requests",{method:"POST",
+      headers:{...HDR,"Content-Type":"application/json"},
+      body:JSON.stringify({block_id:"oficina-"+ped.id,subject:ped.target,block_number:0,status:"pending"})});
+     pedidos.push(ped);ta.value="";
+     toast("📨 Pedido en cola, Luna lo recoge");
+     startTaskAnimation(ped,true); /* se ve a Luna ir a avisar ya */
+   }catch(e){toast("⚠️ No se pudo enviar, sin conexión")}};}
+async function openPedidos(){focusRoom("plaza",11);
+ openSheet("<h2>💬 Pedidos a Luna</h2><p class='sub'>Cargando cola…</p>","pedidos");
+ await loadPedidos();if(currentSheet==="pedidos")renderPedidos(true);}
+setInterval(()=>{if(!document.hidden)loadPedidos()},9000);
+
 /* ---------- contraseña ---------- */
 async function sha(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));
  return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,"0")).join("")}
@@ -1102,12 +1218,12 @@ $("lockBtn").onclick=()=>{localStorage.removeItem("oficina_token");checkLock()};
 viewSize=fitView(); /* encuadre inicial según aspect: oficina completa también en móvil */
 resize();refreshProgressUI();checkLock();animate();
 loadProgress().then(()=>{if(isUnlocked())startSequence()});
-listFiles();initRealtime();
+listFiles();initRealtime();loadPedidos();
 window.__oficina={agents,findPath,grid,blockers,
  get progress(){return done},
  state:{get total(){return totalDone()},get done(){return done},
   get realtime(){return realtimeState},get connOK(){return connOK},
   get viewSize(){return viewSize},get target(){return camTarget},
   get files(){return fileCache},get storageState(){return storageState}},
- focusRoom,openRoom,openHoy,openArchivo,openCafe,toggleBlock,loadProgress,listFiles,pointBlocked,animateArchiveroTo};
+ focusRoom,openRoom,openHoy,openArchivo,openCafe,openPedidos,loadPedidos,toggleBlock,loadProgress,listFiles,pointBlocked,animateArchiveroTo};
 </script></body></html>
