@@ -75,7 +75,7 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 @media(prefers-reduced-motion:reduce){.book.cur,.steam i{animation:none}#sheet{transition:none}}
 </style></head><body>
 <div id="app">
-<header><h1>🏢 Oficina 🌙</h1><span class="ver">v3D.2 · pedidos 💬</span><div id="global"><div class="bar"><i id="globalBar" style="width:28%"></i></div><div id="globalTxt">19/69 · 28%</div></div>
+<header><h1>🏢 Oficina 🌙</h1><span class="ver">v3D.3 · Moodle 🎓</span><div id="global"><div class="bar"><i id="globalBar" style="width:28%"></i></div><div id="globalTxt">19/69 · 28%</div></div>
 <button id="lockBtn" title="Bloquear">🔒</button></header>
 <div id="sceneWrap">
 <div id="liveTag">⏳ cargando progreso…</div>
@@ -89,6 +89,7 @@ nav button span{display:block;font-size:21px;line-height:1.15} nav button.on{col
 <button data-nav="mapa" class="on"><span>🗺️</span>Mapa</button>
 <button data-nav="hoy"><span>📋</span>Hoy</button>
 <button data-nav="archivo"><span>🗄️</span>Archivo</button>
+<button data-nav="moodle"><span>🎓</span>Moodle</button>
 <button data-nav="pedidos"><span>💬</span>Pedidos</button>
 <button data-nav="cafe"><span>☕</span>Café</button>
 </nav></div>
@@ -117,7 +118,7 @@ const ROOMS={mate:{name:"Mate",icon:"∑",cx:-9,cz:-9,color:"#4F8CFF"},archivero
 mp:{name:"MP",icon:"{}",cx:9,cz:-9,color:"#A06BFF"},fisica:{name:"Física",icon:"F=ma",cx:-9,cz:0,color:"#FF8A3D"},
 plaza:{name:"Plaza Luna",icon:"🌙",cx:0,cz:0,color:"#F5C542"},electronica:{name:"Electrónica",icon:"⚡",cx:9,cz:0,color:"#35D07F"},
 redes:{name:"Redes",icon:"IP",cx:-9,cz:9,color:"#22C7D6"},entrada:{name:"Hoy",icon:"📋",cx:0,cz:9,color:"#E6D3AC"},
-cafe:{name:"Café",icon:"☕",cx:9,cz:9,color:"#FF7AC8"}};
+cafe:{name:"Café",icon:"☕",cx:9,cz:9,color:"#FF7AC8"},moodle:{name:"Moodle",icon:"🎓",cx:0,cz:18,color:"#FF8A3D"}};
 let done={}; SUBS.forEach(s=>done[s.id]=new Set(s.fallback));
 let firstLoad=true, connOK=null, realtimeState="conectando";
 const $=id=>document.getElementById(id), esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -197,7 +198,8 @@ function textPlane(x,y,z,w,h,lines,bg,fg,ry){const c=document.createElement("can
  m.position.set(x,y,z);if(ry)m.rotation.y=ry;scene.add(m);return m}
 const FLOOR_Y=0.3;
 /* suelo y pasillos */
-box(0,-0.06,0,36,0.1,36,"#0B1120",{shadow:false});
+box(0,-0.06,4.5,36,0.1,45,"#0B1120",{shadow:false});
+box(0,0.02,13.5,2,0.06,9,"#1C2740",{shadow:false});
 [-4.5,4.5].forEach(z=>box(0,0.02,z,27,0.06,2,"#1C2740",{shadow:false}));
 [-4.5,4.5].forEach(x=>box(x,0.02,0,2,0.06,27,"#1C2740",{shadow:false}));
 box(0,0.03,0,9.4,0.07,9.4,"#2A3049",{shadow:false}); /* anillo Plaza */
@@ -218,6 +220,7 @@ platform("archivero","#3A2A18","#C98F4E","#3A2A18");
 platform("plaza","#4A4030","#E6D3AC",null);
 platform("entrada","#232C44","#E6D3AC","#232C44");
 platform("cafe","#442338","#FF7AC8","#442338");
+platform("moodle","#3A2415","#FF8A3D","#3A2415");
 /* alfombra plaza */
 box(0,FLOOR_Y+0.02,0,5.6,0.05,5.6,"#6B5A38",{shadow:false});
 box(0,FLOOR_Y+0.05,0,4.6,0.04,4.6,"#E6D3AC",{shadow:false});
@@ -322,11 +325,6 @@ let pendulum=null, rampBall=null;
  plant(s.cx-3.0,s.cz+2.9);lamp(s.cx-3.0,s.cz-1.8,"#35D07F");})();
 (function redes(){const s=SUBS[4];
  textPlane(s.cx+1.9,FLOOR_Y+2.5,s.cz-3.3,2.6,1.15,["192.168.1.0/24","VLSM  IP"],"#0A2429","#B9F4FF");
- for(let i=0;i<3;i++){const x=s.cx-2.5+i*1.35;
-  box(x,FLOOR_Y+1.0,s.cz-1.9,1.05,2.0,0.8,"#16213A",{block:true});
-  for(let j=0;j<5;j++){const led=box(x-0.3+(j%3)*0.3,FLOOR_Y+0.4+j*0.34,s.cz-1.47,0.13,0.13,0.04,
-    j%2?"#22C7D6":"#35D07F",{emissive:true,shadow:false});
-   blinkers.push({m:led,ph:i*2+j,base:0.95,amp:0.9});}}
  desk(s.cx+1.7,s.cz+0.9,"#0D2A30");chair(s.cx+1.7,s.cz+1.85,s.color,Math.PI);
  const nodes=[[s.cx+2.6,s.cz-1.7],[s.cx+0.9,s.cz-2.4],[s.cx+2.9,s.cz+0.1]];
  nodes.forEach((p,i)=>{const n=new THREE.Mesh(new THREE.SphereGeometry(0.24,14,10),mat("#22C7D6",true));
@@ -337,6 +335,18 @@ let pendulum=null, rampBall=null;
   pr.map(i=>new THREE.Vector3(nodes[i][0],FLOOR_Y+1.7,nodes[i][1])));
   scene.add(new THREE.Line(g,linkMat));});
  plant(s.cx-3.0,s.cz+2.9);lamp(s.cx+3.0,s.cz+2.8,"#22C7D6");})();
+/* Moodle */
+(function moodle(){const r=ROOMS.moodle;
+ textPlane(r.cx,FLOOR_Y+2.65,r.cz-3.3,3.2,0.95,["🎓 MOODLE UHU","entregas · tareas"],"#2A1A0C","#FFD9B0");
+ desk(r.cx-1.2,r.cz+0.4,"#0D1320");chair(r.cx-1.2,r.cz+1.35,"#FF8A3D",Math.PI);
+ box(r.cx-1.2,FLOOR_Y+1.18,r.cz+0.05,1.15,0.72,0.07,"#0D1320",{shadow:false});
+ const scr=box(r.cx-1.2,FLOOR_Y+1.18,r.cz+0.1,1.02,0.6,0.03,"#FF8A3D",{emissive:true,shadow:false});
+ blinkers.push({m:scr,ph:1,base:0.75,amp:0.3});
+ box(r.cx+2.2,FLOOR_Y+1.05,r.cz-2.6,2.2,1.7,0.16,"#5F452A",{block:true});
+ textPlane(r.cx+2.2,FLOOR_Y+1.1,r.cz-2.5,1.95,1.45,["📤 ENTREGAS","¿qué falta?","✓ a tiempo"],"#FFF3D6","#4A3A18");
+ [[-2.7,2.2],[2.7,1.8],[2.7,2.7]].forEach(q=>{box(r.cx+q[0],FLOOR_Y+0.35,r.cz+q[1],0.85,0.7,0.85,"#B07F42",{block:true});
+  box(r.cx+q[0],FLOOR_Y+0.73,r.cz+q[1],0.88,0.08,0.88,"#FF8A3D",{emissive:true,shadow:false});});
+ plant(r.cx-3.0,r.cz-1.8);lamp(r.cx+3.0,r.cz+0.2,"#FF8A3D");})();
 /* archivero */
 let archiveCountTxt="";
 (function archivero(){const r=ROOMS.archivero;
@@ -398,26 +408,28 @@ function labelText(id){const r=ROOMS[id],s=SUBS.find(x=>x.id===id);
   :"🗄️ Archivero<small>"+esc(archiveCountTxt||"cargando…")+"</small>";
  if(id==="plaza")return far?"🌙":"🌙 Plaza Luna";
  if(id==="entrada")return far?"📋":"📋 Hoy";
+ if(id==="moodle")return far?"🎓":"🎓 Moodle";
  return far?"☕":"☕ Café";}
 function refreshLabels(){Object.keys(ROOMS).forEach(id=>{const el=labelEls[id];
   el.innerHTML=labelText(id);el._hw=(el.offsetWidth||70)/2+4;el._hh=(el.offsetHeight||24)+4;})}
 
 /* ---------- pathfinding A* ---------- */
-const CELL=0.5, GMIN=-13.5, GN=54;
+const CELL=0.5, GMIN=-13.5, GMINZ=-13.5, GN=54, GNZ=72;
 function cellCenter(i){return GMIN+(i+0.5)*CELL}
-function pointBlocked(x,z){if(x<GMIN+0.2||x>-GMIN-0.2||z<GMIN+0.2||z>-GMIN-0.2)return true;
+function cellCenterZ(j){return GMINZ+(j+0.5)*CELL}
+function pointBlocked(x,z){if(x<GMIN+0.2||x>-GMIN-0.2||z<GMINZ+0.2||z>GMINZ+GNZ*CELL-0.2)return true;
  return blockers.some(b=>x>b.x1-0.18&&x<b.x2+0.18&&z>b.z1-0.18&&z<b.z2+0.18)}
-const grid=[];for(let j=0;j<GN;j++){grid.push([]);for(let i=0;i<GN;i++)
- grid[j].push(pointBlocked(cellCenter(i),cellCenter(j))?1:0)}
-function nearestFree(i,j){if(i>=0&&j>=0&&i<GN&&j<GN&&!grid[j][i])return[i,j];
+const grid=[];for(let j=0;j<GNZ;j++){grid.push([]);for(let i=0;i<GN;i++)
+ grid[j].push(pointBlocked(cellCenter(i),cellCenterZ(j))?1:0)}
+function nearestFree(i,j){if(i>=0&&j>=0&&i<GN&&j<GNZ&&!grid[j][i])return[i,j];
  for(let r=1;r<GN;r++)for(let dj=-r;dj<=r;dj++)for(let di=-r;di<=r;di++){
-  const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GN&&b<GN&&!grid[b][a])return[a,b]}return[0,0]}
+  const a=i+di,b=j+dj;if(a>=0&&b>=0&&a<GN&&b<GNZ&&!grid[b][a])return[a,b]}return[0,0]}
 function losFree(x1,z1,x2,z2){const d=Math.hypot(x2-x1,z2-z1),n=Math.max(1,Math.ceil(d/0.05));
  for(let k=0;k<=n;k++){const t=k/n;if(pointBlocked(x1+(x2-x1)*t,z1+(z2-z1)*t))return false}return true}
 function findPath(x1,z1,x2,z2){
- const s=nearestFree(Math.floor((x1-GMIN)/CELL),Math.floor((z1-GMIN)/CELL));
- const t=nearestFree(Math.floor((x2-GMIN)/CELL),Math.floor((z2-GMIN)/CELL));
- if(pointBlocked(x2,z2)){x2=cellCenter(t[0]);z2=cellCenter(t[1])}
+ const s=nearestFree(Math.floor((x1-GMIN)/CELL),Math.floor((z1-GMINZ)/CELL));
+ const t=nearestFree(Math.floor((x2-GMIN)/CELL),Math.floor((z2-GMINZ)/CELL));
+ if(pointBlocked(x2,z2)){x2=cellCenter(t[0]);z2=cellCenterZ(t[1])}
  const key=(i,j)=>j*GN+i, open=[s], came=new Map(), gs=new Map([[key(...s),0]]);
  const h=(i,j)=>{const dx=Math.abs(i-t[0]),dz=Math.abs(j-t[1]);
   return Math.max(dx,dz)+0.4142*Math.min(dx,dz)};
@@ -427,7 +439,7 @@ function findPath(x1,z1,x2,z2){
   const cur=open.splice(bi,1)[0],ck=key(...cur);
   if(cur[0]===t[0]&&cur[1]===t[1]){const cells=[cur];let c=cur;
    while(came.has(key(...c))){c=came.get(key(...c));cells.unshift(c)}
-   let pts=cells.map(c=>({x:cellCenter(c[0]),z:cellCenter(c[1])}));
+   let pts=cells.map(c=>({x:cellCenter(c[0]),z:cellCenterZ(c[1])}));
    pts.push({x:x2,z:z2});
    const smooth=[{x:x1,z:z1}];let anchor=smooth[0],idx=1;
    while(idx<pts.length){let j=idx;
@@ -437,7 +449,7 @@ function findPath(x1,z1,x2,z2){
   closed.add(ck);
   for(let dj=-1;dj<=1;dj++)for(let di=-1;di<=1;di++){if(!di&&!dj)continue;
    const a=cur[0]+di,b=cur[1]+dj;
-   if(a<0||b<0||a>=GN||b>=GN||grid[b][a])continue;
+   if(a<0||b<0||a>=GN||b>=GNZ||grid[b][a])continue;
    if(di&&dj&&(grid[cur[1]][a]||grid[b][cur[0]]))continue;
    const nk=key(a,b);if(closed.has(nk))continue;
    const ng=(gs.get(ck)??1e9)+((di&&dj)?1.4142:1);
@@ -524,6 +536,7 @@ buildAgent({id:"verificador",name:"Verificador",color:"#35D07F",x:0,z:1.95,face:
  home:{x:-1.65,z:-5.95,face:0.4}});
 buildAgent({id:"archivero",name:"Archivero",color:"#C98F4E",x:0.6,z:-6.5,face:Math.PI,glasses:true,
  home:{x:0.6,z:-6.5,face:Math.PI}});
+buildAgent({id:"moodle",name:"Moodle",color:"#FF8A3D",x:-1.2,z:19.4,face:Math.PI,glasses:true,clipboard:true,home:{x:-1.2,z:19.4,face:Math.PI}});
 const WORKPOS={mate:{x:-10.2,z:-7.6},mp:{x:7.6,z:-7.7},fisica:{x:-7.4,z:1.6},
  electronica:{x:7.7,z:1.5},redes:{x:-7.3,z:10.9}};
 SUBS.forEach(s=>{const p=WORKPOS[s.id];
@@ -542,6 +555,7 @@ function refreshBubbles(){SUBS.forEach(s=>{const a=agents["ag-"+s.id],nx=nextOf(
  agents.programador.bubble=agents.programador.bubbleCustom||(agents.programador.state==="REUNION"?"💻 a la orden":"💻 MP");
  agents.creativo.bubble=agents.creativo.bubbleCustom||(agents.creativo.state==="REUNION"?"🎨 a la orden":"🎨 visual");
  agents.verificador.bubble=agents.verificador.bubbleCustom||(agents.verificador.state==="REUNION"?"🔍 a la orden":"🔍 revisando");
+ agents.moodle.bubble=agents.moodle.bubbleCustom||(agents.moodle.state==="TASK"?"🎓 en Moodle…":"🎓 entregas UHU");
  if(agents.luna.bubbleCustom)agents.luna.bubble=agents.luna.bubbleCustom;}
 function redrawPlane(mesh,lines,bg,fg){if(!mesh)return;const c=mesh.material.map.image,g=c.getContext("2d");
  g.fillStyle=bg;g.fillRect(0,0,c.width,c.height);g.fillStyle=fg;g.textAlign="center";g.textBaseline="middle";
@@ -747,7 +761,7 @@ function focusRoom(id,view){const r=ROOMS[id];focusCam(r.cx,r.cz,view||9.5)}
 $("zIn").onclick=()=>focusCam(camTarget.x,camTarget.z,Math.max(6,(camGoal?camGoal.view:viewSize)*0.74));
 $("zOut").onclick=()=>focusCam(camTarget.x,camTarget.z,Math.min(44,(camGoal?camGoal.view:viewSize)*1.35));
 $("zHome").onclick=()=>{focusRoom("plaza",11);closeSheet()};
-$("zAll").onclick=()=>{const a=wrap.clientWidth/Math.max(1,wrap.clientHeight);focusCam(0,0,Math.min(44,Math.max(15,19.3/a)));closeSheet()};
+$("zAll").onclick=()=>{const a=wrap.clientWidth/Math.max(1,wrap.clientHeight);focusCam(0,4.5,Math.min(44,Math.max(20,24/a)));closeSheet()};
 const raycaster=new THREE.Raycaster();
 (function controls(){const pts=new Map();let downAt=0,downXY=null,movedPx=0,pinchD=0;
  wrap.addEventListener("pointerdown",e=>{if(e.target.closest("button,#sheet,#logPanel"))return;
@@ -764,7 +778,7 @@ const raycaster=new THREE.Raycaster();
    camTarget.x-= (dx*0.7071+dy*0.7071)*wpp;
    camTarget.z-= (-dx*0.7071+dy*0.7071)*wpp;
    camTarget.x=Math.max(-14,Math.min(14,camTarget.x));
-   camTarget.z=Math.max(-14,Math.min(14,camTarget.z));
+   camTarget.z=Math.max(-14,Math.min(22,camTarget.z));
    placeCamera();}});
  const up=e=>{const wasTap=pts.has(e.pointerId)&&movedPx<7&&Date.now()-downAt<450;
   pts.delete(e.pointerId);pinchD=0;
@@ -789,12 +803,13 @@ function closeSheet(){$("sheet").classList.remove("open");currentSheet=null}
 document.querySelectorAll("[data-nav]").forEach(b=>b.onclick=()=>{
  document.querySelectorAll("[data-nav]").forEach(x=>x.classList.toggle("on",x===b));
  const n=b.dataset.nav;
- if(n==="mapa"){closeSheet();focusCam(0,0,fitView())}
- if(n==="hoy")openHoy();if(n==="archivo")openArchivo();if(n==="cafe")openCafe();if(n==="pedidos")openPedidos();});
+ if(n==="mapa"){closeSheet();focusCam(0,4.5,Math.max(fitView(),20))}
+ if(n==="hoy")openHoy();if(n==="archivo")openArchivo();if(n==="cafe")openCafe();if(n==="pedidos")openPedidos();if(n==="moodle")openMoodle();});
 function openAgent(id){const a=agents[id];
  if(a.subj)return openRoom(a.subj);
  if(id==="luna")return openHoy();
  if(id==="archivero")return openArchivo();
+ if(id==="moodle")return openMoodle();
  const info={programador:"💻 Programador|Monta y arregla las webs. Su puesto está en MP.",
   creativo:"🎨 Creativo|Diseña colores y dibujos. Está en la sala visual con examen más próximo.",
   verificador:"🔍 Verificador|Revisa que todo funcione y busca datos. Vigila el Archivero."}[id];
@@ -803,6 +818,7 @@ function openAgent(id){const a=agents[id];
 function openRoom(id){
  if(id==="archivo"||id==="archivero")return openArchivo();
  if(id==="cafe")return openCafe();
+ if(id==="moodle")return openMoodle();
  if(id==="plaza"||id==="entrada")return openHoy();
  const s=SUBS.find(x=>x.id===id);if(!s)return;
  focusRoom(id,9.5);
@@ -1081,10 +1097,29 @@ async function uploadFiles(files){
  openArchivo();}
 
 
+async function sendPedido(text){const ped={id:Date.now().toString(36)+Math.random().toString(36).slice(2,7),
+ text,target:targetOf(text),status:"pending",created:new Date().toISOString(),updated:new Date().toISOString(),result:""};
+ await pedUpload(ped);
+ await fetch(SB+"/rest/v1/gemini_requests",{method:"POST",headers:{...HDR,"Content-Type":"application/json"},
+  body:JSON.stringify({block_id:"oficina-"+ped.id,subject:ped.target,block_number:0,status:"pending"})});
+ pedidos.push(ped);toast("📨 Pedido en cola, Luna lo recoge");startTaskAnimation(ped,true);return ped}
+function openMoodle(){focusRoom("moodle",10.5);
+ const mine=pedidos.filter(p=>(p.target||targetOf(p.text))==="moodle").slice(-5);
+ openSheet("<h2>🎓 Moodle UHU</h2><p class='sub'>Pídeme cosas de Moodle y Luna entra de verdad en aulasvirtuales.uhu.es a comprobarlo o entregarlo. "
+  +"La respuesta queda aquí y en Pedidos; verás al agente de Moodle trabajando hasta terminar.</p>"
+  +'<div class="row"><button class="primary" id="moodleFalta">📋 ¿Qué me falta por entregar?</button></div>'
+  +'<textarea id="moodleTxt" placeholder="Ej.: entrega este archivo en la práctica 2 de MP / dime qué tareas tengo pendientes"></textarea>'
+  +'<button class="primary" id="moodleSend" style="width:100%;margin-top:8px">📨 Pedir a Moodle</button>'
+  +(mine.length?mine.map(p=>'<div class="msg me">🧑 '+esc(p.text)+'</div><div class="msg">🎓 <span class="chip '+esc(p.status)+'">'
+   +esc(STATUS_LBL[p.status]||p.status)+"</span>"+(p.result?"<br>"+esc(p.result):"")+"</div>").join("")
+   :"<p class='note'>Sin pedidos de Moodle todavía.</p>"),"moodle");
+ $("moodleFalta").onclick=async()=>{try{await sendPedido("Moodle: dime qué archivos/tareas me faltan por entregar en Moodle (revisa entregas pendientes reales)")}catch(e){toast("⚠️ No se pudo enviar")}};
+ $("moodleSend").onclick=async()=>{const t=$("moodleTxt").value.trim();if(!t)return toast("Escribe el pedido");
+  try{await sendPedido("Moodle: "+t)}catch(e){toast("⚠️ No se pudo enviar")}};}
 /* ---------- pedidos: chat interno -> cola Supabase Storage -> Luna trabaja ---------- */
 const PED_PREFIX="oficina-pedidos/";
 let pedidos=[], pedidosOK=null, activeTask=null;
-const TARGETS=[["fisica",/f[ií]sica/i],["electronica",/electr[oó]nica|circuito/i],
+const TARGETS=[["moodle",/moodle|entrega|entregar|tarea.*uhu|aulas virtuales/i],["fisica",/f[ií]sica/i],["electronica",/electr[oó]nica|circuito/i],
  ["redes",/redes|subnet|vlsm|radioenlace/i],["mate",/mate|matem[aá]tica|taylor/i],
  ["mp",/\bmp\b|java|programaci[oó]n de la asignatura/i],
  ["archivero",/archiv|pdf|carpeta|mueve.*archivo/i],
@@ -1094,7 +1129,7 @@ const TARGETS=[["fisica",/f[ií]sica/i],["electronica",/electr[oó]nica|circuito
 function targetOf(text){for(const[t,re]of TARGETS)if(re.test(text))return t;return "luna"}
 function agentFor(t){return agents[t]||agents["ag-"+t]||agents.luna}
 function agentLabel(t){const s=SUBS.find(x=>x.id===t);return s?s.name:
- ({archivero:"Archivero",creativo:"Creativo",verificador:"Verificador",programador:"Programador",luna:"Luna"})[t]||t}
+ ({moodle:"Moodle",archivero:"Archivero",creativo:"Creativo",verificador:"Verificador",programador:"Programador",luna:"Luna"})[t]||t}
 async function pedUpload(ped){const r=await fetch(SB+"/storage/v1/object/product-images/"+PED_PREFIX+ped.id+".json",
  {method:"POST",headers:{...HDR,"Content-Type":"application/json","x-upsert":"true"},
   body:JSON.stringify(ped)});if(!r.ok)throw new Error(r.status)}
@@ -1215,7 +1250,7 @@ $("pw1").addEventListener("keydown",e=>{if(e.key==="Enter")$("pwBtn").click()});
 $("lockBtn").onclick=()=>{localStorage.removeItem("oficina_token");checkLock()};
 
 /* ---------- arranque + QA ---------- */
-viewSize=fitView(); /* encuadre inicial según aspect: oficina completa también en móvil */
+camTarget.z=4.5;viewSize=Math.max(fitView(),20); /* encuadre inicial según aspect: oficina completa también en móvil */
 resize();refreshProgressUI();checkLock();animate();
 loadProgress().then(()=>{if(isUnlocked())startSequence()});
 listFiles();initRealtime();loadPedidos();
@@ -1225,5 +1260,5 @@ window.__oficina={agents,findPath,grid,blockers,
   get realtime(){return realtimeState},get connOK(){return connOK},
   get viewSize(){return viewSize},get target(){return camTarget},
   get files(){return fileCache},get storageState(){return storageState}},
- focusRoom,openRoom,openHoy,openArchivo,openCafe,openPedidos,loadPedidos,toggleBlock,loadProgress,listFiles,pointBlocked,animateArchiveroTo};
+ focusRoom,openRoom,openHoy,openArchivo,openCafe,openPedidos,openMoodle,loadPedidos,toggleBlock,loadProgress,listFiles,pointBlocked,animateArchiveroTo};
 </script></body></html>
